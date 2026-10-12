@@ -41,6 +41,10 @@ Zahl der Zugelassenen ändert sich laufend. `r` lädt den Planer neu und blendet
 die Gruppen wieder aus. Ohne Parallelgruppen öffnet `Enter` wie bisher die
 Seite. Die Seite selbst öffnet `g`.
 
+`G` lädt die Parallelgruppen aller sichtbaren Veranstaltungen ohne Gruppen auf
+einmal (nacheinander, Gecachtes sofort). Mit dem Zeilenfilter lässt sich das
+eingrenzen, zugeklappte Zeilen kommen nach `+` (alle aufklappen) dazu.
+
 Nur Gruppen mit freien Plätzen zeigt der Filter (`/`, Regex an): `\d+ frei` (steht auch in den Vorschlägen).
 Er wirkt auf bereits geladene Gruppen.
 
