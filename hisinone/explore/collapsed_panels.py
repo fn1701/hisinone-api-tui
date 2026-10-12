@@ -43,15 +43,22 @@ def _open_panel(
     return replace_div(html, panel, fragment) if fragment else html
 
 
-def replace_div(html: str, element_id: str, new_html: str) -> str:
-    """Ersetzt das <div> mit dieser id samt Inhalt (bis zum passenden </div>)."""
+def div_span(html: str, element_id: str) -> tuple[int, int] | None:
+    """Anfang und Ende (hinter dem </div>) des <div> mit dieser id samt Inhalt."""
     start = re.search(rf'<div\b[^>]*\bid="{re.escape(element_id)}"', html)
     if not start:
-        return html
+        return None
     depth = 0
     for tag in DIV_TAG.finditer(html, start.start()):
         depth += -1 if tag.group(1) else 1
         if depth == 0:
-            end = html.find(">", tag.end()) + 1
-            return html[: start.start()] + new_html + html[end:]
-    return html
+            return start.start(), html.find(">", tag.end()) + 1
+    return None
+
+
+def replace_div(html: str, element_id: str, new_html: str) -> str:
+    """Ersetzt das <div> mit dieser id samt Inhalt (bis zum passenden </div>)."""
+    span = div_span(html, element_id)
+    if not span:
+        return html
+    return html[: span[0]] + new_html + html[span[1] :]
