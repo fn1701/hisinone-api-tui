@@ -21,6 +21,7 @@ REGEX_EXAMPLES = [
     ("Spalte A = Bestanden", r"\bA=Bestanden"),
     ("PV im Titel, A nicht Bestanden", r"Titel=[^|]*PV(?!.*\bA=Bestanden)"),
     ("eins von beiden", "Mathe|Programm"),
+    ("Parallelgruppe mit freien Plätzen", r"\d+ frei"),
 ]
 
 
