@@ -27,6 +27,13 @@ class NavigationApp(LoadingApp):
         if node and node.data:
             self.open(node.data.url, node.data.label)
 
+    def open_as_page(self, url: str, name: str) -> None:
+        """Link aus einer Tabellenzeile als neue Seite oeffnen; die Tabellen-
+        Bildschirme schliessen, sonst laege die Seite darunter."""
+        while len(self.screen_stack) > 1:
+            self.pop_screen()
+        self.open(url, name)
+
     def action_toggle_view(self) -> None:
         """Aktuelle Seite zwischen Tabellen-Ansicht und nur Links umschalten
         (wird in der Config gemerkt) und neu laden."""

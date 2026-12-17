@@ -40,6 +40,7 @@ class PlannerScreen(SingleTableScreen):
         self.filter_input.value = self.state.filter
         self.page_name = page.title_with_time()
         self.refresh_table()
+        self.focus_rows()  # Tasten (g, o, t, ...) gleich fuer die Tabelle
 
     def set_page(self, page, choice: PlannerChoice) -> None:
         """Seite nach dem Laden (mit allen Filtern): fuer die Listen und fuer
