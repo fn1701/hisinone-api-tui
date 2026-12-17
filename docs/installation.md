@@ -82,6 +82,24 @@ pre-commit install
 pre-commit run --all-files
 ```
 
-Die Hooks prüfen Formatierung und Lint (`ruff`), Datei-/Funktionslängen
+Die Hooks prüfen Formatierung, Lint und Komplexität (`ruff`), Datei-/Funktionslängen
 (`tools/check_lengths.py`) und dass keine `.env` oder gespeicherten Seiten
-committet werden. Die Stilregeln stehen in [`CLAUDE.md`](../CLAUDE.md).
+committet werden. Die Stilregeln stehen in [`AGENTS.md`](../AGENTS.md).
+
+## Docker
+
+Die Pipeline baut aus `main` das Image `ghcr.io/fn1701/hisinone-api-tui:latest`
+(aus Tags `v1.2.3` zusätzlich `:1.2.3`). Es startet den Explorer:
+
+```bash
+docker run --rm -it --env-file .env \
+  -v hisinone-config:/config \
+  ghcr.io/fn1701/hisinone-api-tui
+```
+
+- Die `.env` ist nicht im Image, sie kommt per `--env-file`. Docker übernimmt
+  Werte wörtlich, also **ohne Anführungszeichen** in die `.env` schreiben.
+- Das Volume `hisinone-config` behält die Einstellungen zwischen den Läufen.
+  Cache und Exporte liegen in `/tmp` des Containers und sind danach weg.
+- Andere Befehle hinten anhängen, z. B. `… ghcr.io/fn1701/hisinone-api-tui leistungen.py`.
+- Lokal bauen: `docker build -t hisinone-api-tui .`
