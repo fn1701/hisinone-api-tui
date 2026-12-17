@@ -10,7 +10,7 @@ from urllib.parse import urljoin
 
 import requests
 
-from .jsf import find_form, jsf_updates
+from .jsf import AjaxForm, JsfConnection, find_form, jsf_updates
 
 COLLAPSED_PANEL = re.compile(
     r'<div\b[^>]*\bid="([^"]*):collapsiblePanel"[^>]*>\s*<input\b[^>]*>\s*'
@@ -37,8 +37,9 @@ def _open_panel(
 ) -> str:
     form_id = panel.split(":")[0]  # JSF-ids beginnen mit der Formular-id
     action, form_html = find_form(html, form_id)
-    updates = jsf_updates(session, urljoin(page_url, action), page_url, form_html,
-                          f"{panel}:minmax", timeout)  # fmt: skip
+    connection = JsfConnection(session, page_url, timeout)
+    form = AjaxForm(connection, urljoin(page_url, action), form_html)
+    updates = jsf_updates(form, f"{panel}:minmax")
     fragment = updates.get(panel)
     return replace_div(html, panel, fragment) if fragment else html
 

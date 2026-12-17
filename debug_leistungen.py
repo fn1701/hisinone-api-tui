@@ -9,7 +9,7 @@ keine Noten. Rohdaten landen in /tmp/hisinone-explore/ (0700, persönlich!).
 
 import requests
 
-from hisinone.explore.jsf import jsf_click
+from hisinone.explore.jsf import JsfConnection, jsf_click
 from hisinone.explore.leistungen import (
     EXPAND_ALL,
     LEISTUNGEN_FORM,
@@ -46,7 +46,8 @@ def report_page(page: requests.Response, save_dir) -> None:
 
 def report_expand(recorder: RecordingSession, page: requests.Response, timeout: int) -> None:
     try:
-        fragment = jsf_click(recorder, page.url, page.text, LEISTUNGEN_FORM, EXPAND_ALL, timeout)
+        connection = JsfConnection(recorder, page.url, timeout)
+        fragment = jsf_click(connection, page.text, LEISTUNGEN_FORM, EXPAND_ALL)
         rows = parse_leistungen(fragment)
         print("Zeilen (aufgeklappt):", len(rows))
         print("  Tiefe/Typ:", sorted({(row["tiefe"], row["typ"]) for row in rows}))

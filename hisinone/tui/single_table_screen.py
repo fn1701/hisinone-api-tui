@@ -25,7 +25,7 @@ from .table_heights import fit_tables
 from .table_links import TableLinks
 from .table_state import TableViewState
 from .table_views import VIEWS_CSS, TableViews
-from .table_widgets import TABLES_CSS, ClickTable, TableBar, fill_table
+from .table_widgets import TABLES_CSS, ClickTable, RowLayout, TableBar, fill_table
 
 FILTER_HINT = "Zeilen filtern: Text oder Spalte=Wert, mehrere mit Leerzeichen (↓ = Vorschläge)"
 
@@ -112,8 +112,8 @@ class SingleTableScreen(TableViews, TableColumns, TableExport, TableLinks, Filte
         self.query_one(FilterBar).mark_invalid(False)
         self.shown_rows = [shown.row for shown in self.shown]
         fill_table(self.query_one(DataTable), self.table, self.shown_rows,
-                   self.state.active_cols(), [shown.mark for shown in self.shown],
-                   self.state.col_widths)  # fmt: skip
+                   self.state.active_cols(),
+                   RowLayout([row.mark for row in self.shown], self.state.col_widths))  # fmt: skip
         self.show_rows()
         counts = f"{len(self.shown_rows)} von {len(self.table.rows)} Zeilen"
         flags = self.state.flags()

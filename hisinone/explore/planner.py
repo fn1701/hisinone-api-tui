@@ -15,7 +15,7 @@ import requests
 
 from hisinone.noten import HISinOneError
 
-from .jsf import find_form, jsf_partial, jsf_updates
+from .jsf import AjaxForm, JsfConnection, find_form, jsf_partial, jsf_updates
 from .planner_courses import CONTENT, COURSE_LINK
 from .planner_filter import apply_button, sidebar_form
 from .planner_tree import parse_planner_tree
@@ -42,9 +42,8 @@ class PlannerLoader:
     zwischen den Klicks (der Server erwartet jeweils den neuesten)."""
 
     def __init__(self, session: requests.Session, page_url: str, html: str, timeout: int):
-        self.session = session
+        self.connection = JsfConnection(session, page_url, timeout)
         self.page_url = page_url
-        self.timeout = timeout
         action, self.form_html = find_form(html, FORM_ID)
         self.post_url = urljoin(page_url, action)
         self.course_link = COURSE_LINK.search(html).group(1)
@@ -89,9 +88,8 @@ class PlannerLoader:
         button = apply_button(form_html)
         if not button:
             raise HISinOneError("Studienplaner: Filter-Button nicht gefunden.")
-        updates = jsf_updates(self.session, urljoin(self.page_url, action), self.page_url,
-                              form_html, button, self.timeout,
-                              filters)  # fmt: skip
+        form = AjaxForm(self.connection, urljoin(self.page_url, action), form_html)
+        updates = jsf_updates(form, button, filters)
         self._remember_view_state(updates)
 
     def _all_top_nodes(self, tree_html: str) -> str:
@@ -112,13 +110,14 @@ class PlannerLoader:
         return self._remember_view_state(self._post(fields)).get(TREE_ID, tree_html)
 
     def _post(self, fields: dict[str, str]) -> dict[str, str]:
-        return jsf_partial(self.session, self.post_url, self.page_url, self.form_html, fields,
-                           self.timeout)  # fmt: skip
+        return jsf_partial(self._form(), fields)
 
     def _click(self, source_id: str) -> dict[str, str]:
-        updates = jsf_updates(self.session, self.post_url, self.page_url, self.form_html,
-                              source_id, self.timeout)  # fmt: skip
-        return self._remember_view_state(updates)
+        return self._remember_view_state(jsf_updates(self._form(), source_id))
+
+    def _form(self) -> AjaxForm:
+        # Jedes Mal neu: form_html ändert sich mit jedem ViewState
+        return AjaxForm(self.connection, self.post_url, self.form_html)
 
     def _remember_view_state(self, updates: dict[str, str]) -> dict[str, str]:
         view_state = next((html for key, html in updates.items() if "ViewState" in key), None)

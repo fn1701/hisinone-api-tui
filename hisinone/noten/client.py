@@ -42,7 +42,8 @@ def _no_pause() -> None:
 class HISinOneClient:
     """Zugangsdaten + Adressen einer HISinOne-Installation."""
 
-    def __init__(
+    # Öffentliche API: die Parameter bleiben einzeln, damit Aufrufer nicht brechen
+    def __init__(  # noqa: PLR0913
         self,
         username: str,
         password: str,

@@ -11,7 +11,7 @@ from hisinone.noten import HISinOneClient, HISinOneError
 
 from .exams import earlier_attempts, exam_kind
 from .expand import with_table_header
-from .jsf import jsf_click
+from .jsf import JsfConnection, jsf_click
 from .session import get_page
 from .table_model import Row, TreeTable
 from .tree_tables import parse_tree_tables
@@ -56,8 +56,8 @@ def fetch_leistungen(session: requests.Session, client: HISinOneClient) -> tuple
         raise HISinOneError("Leistungen-Seite nicht erkannt (abgemeldet?).")
     tree_html = page.text
     if f'id="{EXPAND_ALL}"' in page.text:
-        fragment = jsf_click(session, page.url, page.text, LEISTUNGEN_FORM, EXPAND_ALL,
-                             client.timeout)  # fmt: skip
+        connection = JsfConnection(session, page.url, client.timeout)
+        fragment = jsf_click(connection, page.text, LEISTUNGEN_FORM, EXPAND_ALL)
         tree_html = with_table_header(fragment, page.text)
     return parse_leistungen(tree_html), tree_html
 

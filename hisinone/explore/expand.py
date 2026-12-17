@@ -8,7 +8,7 @@ import re
 
 import requests
 
-from .jsf import jsf_click
+from .jsf import JsfConnection, jsf_click
 from .table_model import TreeTable
 from .tree_tables import TREE_TABLE, parse_tree_tables
 
@@ -29,7 +29,8 @@ def expand_tree_tables(
     form = _form_of(html, next(iter(buttons))) if len(buttons) == 1 else None
     if not tables or not expand or not form:
         return tables, html
-    fragment = jsf_click(session, page_url, html, form, next(iter(buttons)), timeout)
+    connection = JsfConnection(session, page_url, timeout)
+    fragment = jsf_click(connection, html, form, next(iter(buttons)))
     fragment = with_table_header(fragment, html)
     expanded = parse_tree_tables(fragment)
     _copy_names(expanded, tables)

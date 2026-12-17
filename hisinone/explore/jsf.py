@@ -2,6 +2,7 @@
 
 import html as htmlmod
 import re
+from dataclasses import dataclass
 from urllib.parse import urljoin
 
 import requests
@@ -14,6 +15,24 @@ from .pacer import pacer
 AJAX_HEADERS = {"Faces-Request": "partial/ajax", "X-Requested-With": "XMLHttpRequest"}
 SELECT = re.compile(r'<select\b[^>]*\bname="([^"]*)"[^>]*>(.*?)</select>', re.S)
 OPTION = re.compile(r"<option\b[^>]*>")
+
+
+@dataclass(frozen=True)
+class JsfConnection:
+    """Womit und von welcher Seite aus geklickt wird."""
+
+    session: requests.Session
+    page_url: str
+    timeout: int
+
+
+@dataclass(frozen=True)
+class AjaxForm:
+    """Formular, an das ein Ajax-Request geht (html = inneres HTML)."""
+
+    connection: JsfConnection
+    post_url: str
+    html: str
 
 
 def find_form(html: str, form_id: str) -> tuple[str, str]:
@@ -45,38 +64,32 @@ def selected_options(form_html: str) -> dict[str, str]:
     return fields
 
 
-def jsf_click(
-    session: requests.Session, page_url: str, html: str, form_id: str, button_id: str,
-    timeout: int,
-) -> str:  # fmt: skip
+def jsf_click(connection: JsfConnection, html: str, form_id: str, button_id: str) -> str:
     """Klickt den Button und liefert das HTML aller aktualisierten Bereiche
     (partial-response)."""
     action, form_html = find_form(html, form_id)
-    updates = jsf_updates(session, urljoin(page_url, action), page_url, form_html, button_id,
-                          timeout)  # fmt: skip
-    return "\n".join(updates.values())
+    form = AjaxForm(connection, urljoin(connection.page_url, action), form_html)
+    return "\n".join(jsf_updates(form, button_id).values())
 
 
 def jsf_updates(
-    session: requests.Session, post_url: str, page_url: str, form_html: str, source_id: str,
-    timeout: int, values: dict[str, str] | None = None,
-) -> dict[str, str]:  # fmt: skip
+    form: AjaxForm, source_id: str, values: dict[str, str] | None = None
+) -> dict[str, str]:
     """Klickt Button oder Link im Formular; {id des Bereichs: neues HTML}.
     values: Eingaben im Formular (z.B. gewählte Filter)."""
-    fields = _ajax_fields(form_html, source_id) | (values or {})
-    return jsf_partial(session, post_url, page_url, form_html, fields, timeout)
+    return jsf_partial(form, _ajax_fields(form.html, source_id) | (values or {}))
 
 
-def jsf_partial(
-    session: requests.Session, post_url: str, page_url: str, form_html: str,
-    fields: dict[str, str], timeout: int,
-) -> dict[str, str]:  # fmt: skip
+def jsf_partial(form: AjaxForm, fields: dict[str, str]) -> dict[str, str]:
     """Ajax-Request mit den Formularfeldern plus `fields` (z.B. Blättern
     in einer PrimeFaces-Tabelle); {id des Bereichs: neues HTML}."""
-    data = hidden_fields(form_html) | fields
+    data = hidden_fields(form.html) | fields
     pacer.step()
-    response = session.post(post_url, data=data, timeout=timeout,
-                            headers=AJAX_HEADERS | {"Referer": page_url})  # fmt: skip
+    connection = form.connection
+    response = connection.session.post(
+        form.post_url, data=data, timeout=connection.timeout,
+        headers=AJAX_HEADERS | {"Referer": connection.page_url},
+    )  # fmt: skip
     response.encoding = "utf-8"
     parts = re.findall(r'<update\b[^>]*\bid="([^"]*)"[^>]*><!\[CDATA\[(.*?)\]\]></update>',
                        response.text, re.S)  # fmt: skip

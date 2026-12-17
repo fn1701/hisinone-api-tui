@@ -1,5 +1,7 @@
 """Bausteine der Tabellen-Bildschirme: Titelleiste, Befüllen, Höhen."""
 
+from dataclasses import dataclass
+
 from rich.cells import cell_len
 from rich.text import Text
 from textual import events
@@ -57,12 +59,23 @@ class ClickTable(DataTable):
             self.cursor_coordinate = Coordinate(meta["row"], max(meta["column"], 0))
 
 
-def fill_table(widget: DataTable, table: TreeTable, rows: list[Row], cols: list[str],
-               marks: list[str] | None = None,
-               widths: dict[str, int] | None = None) -> None:  # fmt: skip
+@dataclass(frozen=True)
+class RowLayout:
     """marks: Auf-/Zu-Zeichen je Zeile vor dem Titel (None = keine).
-    widths: bisher größte Breite je Spalte, wird hier erweitert; die Spalten
-    wachsen nur (None = DataTable misst selbst)."""
+    widths: bisher größte Breite je Spalte, wird beim Befüllen erweitert; die
+    Spalten wachsen nur (None = DataTable misst selbst)."""
+
+    marks: list[str] | None = None
+    widths: dict[str, int] | None = None
+
+
+def fill_table(
+    widget: DataTable, table: TreeTable, rows: list[Row], cols: list[str],
+    layout: RowLayout | None = None,
+) -> None:  # fmt: skip
+    """Ersetzt Spalten und Zeilen des Widgets (layout None = flach, automatische Breiten)."""
+    layout = layout or RowLayout()
+    marks, widths = layout.marks, layout.widths
     widget.clear(columns=True)
     custom = set(table.custom)
     cells = [_row_cells(row, cols, (table.title_col, marks[index] if marks else None), custom)

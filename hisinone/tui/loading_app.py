@@ -9,7 +9,7 @@ from textual import work
 
 from hisinone.explore.html_text import link_name, page_title
 from hisinone.explore.links import clean_url
-from hisinone.explore.page_tables import has_tables, load_tables
+from hisinone.explore.page_tables import LoadOptions, has_tables, load_tables
 from hisinone.explore.session import get_page, is_html, login
 from hisinone.explore.table_model import TreeTable
 from hisinone.explore.tree_tables import parse_tree_tables
@@ -130,7 +130,7 @@ class LoadingApp(FirstVisit, SpecialPages, TableDisplay, LinkTreeApp):
         """(Tabellen, HTML) - wenn möglich nach einmal "Alle aufklappen"."""
         try:
             return load_tables(self.session, page.server_url, page.html, self.client.timeout,
-                               expand)  # fmt: skip
+                               LoadOptions(expand))  # fmt: skip
         except (HISinOneError, requests.RequestException) as error:
             self.call_from_thread(self.notify, f"Aufklappen fehlgeschlagen: {error}",
                                   severity="warning")  # fmt: skip

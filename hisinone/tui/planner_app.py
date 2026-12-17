@@ -12,7 +12,7 @@ import time
 import requests
 from textual import work
 
-from hisinone.explore.page_tables import load_tables
+from hisinone.explore.page_tables import LoadOptions, load_tables
 from hisinone.explore.planner_courses import parse_courses
 from hisinone.explore.planner_filter import parse_filters
 from hisinone.noten import HISinOneError
@@ -93,8 +93,8 @@ class PlannerLoading:
 
     def _click_through(self, page: CurrentPage, choice: PlannerChoice, progress):
         course_id = choice.course_id(parse_courses(page.html))
-        return load_tables(self.session, page.server_url, page.html, self.client.timeout, True,
-                           choice.filters, progress, course_id)  # fmt: skip
+        options = LoadOptions(filters=choice.filters, progress=progress, course_id=course_id)
+        return load_tables(self.session, page.server_url, page.html, self.client.timeout, options)
 
     def _fresh_page(self, page: CurrentPage, progress) -> CurrentPage | None:
         progress("Seite neu holen")
