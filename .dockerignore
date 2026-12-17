@@ -1,0 +1,12 @@
+# Positivliste: nur der Code kommt in den Build-Kontext, damit .env,
+# gespeicherte Seiten oder Exporte (Noten) nie im Image landen können
+*
+!requirements.txt
+!explore.py
+!explore_tui.py
+!hisinone_noten.py
+!leistungen.py
+!list_links.py
+!login_test.py
+!hisinone
+hisinone/**/__pycache__
