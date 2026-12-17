@@ -42,6 +42,9 @@ python explore_tui.py
 
 Python 3.11 oder neuer. Details: [Installation](docs/installation.md).
 
+Zum Entwickeln einmalig `pre-commit install` ausführen
+([Details](docs/installation.md#für-entwickler)).
+
 ## Dokumentation
 
 | Thema | Inhalt |
