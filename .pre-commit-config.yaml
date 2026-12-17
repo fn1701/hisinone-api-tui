@@ -7,7 +7,10 @@ repos:
     rev: v6.0.0
     hooks:
       - id: trailing-whitespace
+        # wie in .editorconfig: zwei Leerzeichen am Zeilenende sind in Markdown ein Umbruch
+        args: [--markdown-linebreak-ext=md]
       - id: end-of-file-fixer
+      - id: detect-private-key
       - id: check-yaml
       - id: check-toml
       - id: check-ast
