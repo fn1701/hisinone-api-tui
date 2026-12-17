@@ -1,0 +1,19 @@
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests",
+    // Versionen in env-Variablen der Workflows mit "# renovate:"-Kommentar
+    "customManagers:githubActionsVersions",
+  ],
+  // Das Repository ist ein Fork, die überspringt Renovate sonst
+  forkProcessing: "enabled",
+  "pre-commit": { enabled: true },
+  packageRules: [
+    {
+      // Image und CI sollen dasselbe Python verwenden
+      matchDepNames: ["python"],
+      groupName: "python",
+    },
+  ],
+}
