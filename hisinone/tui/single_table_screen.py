@@ -16,6 +16,7 @@ from hisinone.explore.table_model import TreeTable
 from .copy_name import CopyName
 from .filter_bar import FilterBar
 from .filter_screen import SUGGEST_CSS, FilterScreen
+from .group_loading import GROUP_BINDINGS
 from .page_config import TablePrefs
 from .row_tree import RowTree
 from .table_columns import TableColumns
@@ -46,7 +47,7 @@ class SingleTableScreen(TableViews, TableColumns, TableExport, TableLinks, Filte
         Binding("space", "toggle_node", "Auf/Zu"),
         Binding("plus", "fold_all(False)", "Alle auf", show=False),
         Binding("minus", "fold_all(True)", "Alle zu", show=False),
-    ]
+    ] + GROUP_BINDINGS
     CSS = "SingleTableScreen DataTable { height: auto; }" + TABLES_CSS + SUGGEST_CSS + VIEWS_CSS
 
     def __init__(self, page_name: str, table: TreeTable, page_prefs: dict[str, TablePrefs]):
