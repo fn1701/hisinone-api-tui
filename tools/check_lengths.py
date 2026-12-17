@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Enforce the size limits of the style guide (see CLAUDE.md).
+"""Enforce the size limits of the style guide (see AGENTS.md).
 
 - a file has at most MAX_FILE_LINES lines (all lines)
 - a function/method has at most MAX_CODE_LINES code lines: the body without
